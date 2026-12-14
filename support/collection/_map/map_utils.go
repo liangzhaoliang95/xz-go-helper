@@ -1,7 +1,7 @@
 package _map
 
 import (
-	"support/collection"
+	"github.com/liangzhaoliang95/xz-go-helper/support/collection"
 )
 
 type _map = map[string]any

@@ -2,8 +2,8 @@ package passwd
 
 import (
 	"fmt"
+	"github.com/liangzhaoliang95/xz-go-helper/support/logger"
 	"math/rand"
-	"support/logger"
 	"time"
 )
 

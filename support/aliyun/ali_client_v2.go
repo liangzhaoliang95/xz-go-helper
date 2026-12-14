@@ -2,7 +2,7 @@
 package aliyun
 
 import (
-	"support/logger"
+	"github.com/liangzhaoliang95/xz-go-helper/support/logger"
 	"time"
 
 	live20161101 "github.com/alibabacloud-go/live-20161101/client"

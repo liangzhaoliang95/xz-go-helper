@@ -2,9 +2,9 @@ package sony_flake_util
 
 import (
 	"errors"
-	"support/json_util"
-	"support/time_util"
-	"support/util"
+	"github.com/liangzhaoliang95/xz-go-helper/support/json_util"
+	"github.com/liangzhaoliang95/xz-go-helper/support/time_util"
+	"github.com/liangzhaoliang95/xz-go-helper/support/util"
 
 	"gorm.io/gorm"
 )

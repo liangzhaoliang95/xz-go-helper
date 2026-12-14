@@ -2,8 +2,8 @@ package manager
 
 import (
 	"fmt"
-	"support/storage/config"
-	"support/storage/driver"
+	"github.com/liangzhaoliang95/xz-go-helper/support/storage/config"
+	"github.com/liangzhaoliang95/xz-go-helper/support/storage/driver"
 	"sync"
 )
 

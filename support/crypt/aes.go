@@ -7,7 +7,7 @@ import (
 	"encoding/base64"
 	"errors"
 	"fmt"
-	"support/logger"
+	"github.com/liangzhaoliang95/xz-go-helper/support/logger"
 )
 
 // 基础向量

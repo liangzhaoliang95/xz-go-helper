@@ -2,8 +2,8 @@ package driver
 
 import (
 	"fmt"
-	"support/logger"
-	"support/storage/config"
+	"github.com/liangzhaoliang95/xz-go-helper/support/logger"
+	"github.com/liangzhaoliang95/xz-go-helper/support/storage/config"
 
 	openapi "github.com/alibabacloud-go/darabonba-openapi/client"
 	sts20150401 "github.com/alibabacloud-go/sts-20150401/client"

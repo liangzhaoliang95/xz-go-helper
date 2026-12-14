@@ -2,12 +2,12 @@ package docx
 
 import (
 	"fmt"
+	"github.com/liangzhaoliang95/xz-go-helper/support/bash_tool"
+	"github.com/liangzhaoliang95/xz-go-helper/support/logger"
+	"github.com/liangzhaoliang95/xz-go-helper/support/util"
 	"os"
 	"os/exec"
 	"strings"
-	"support/bash_tool"
-	"support/logger"
-	"support/util"
 )
 
 const (

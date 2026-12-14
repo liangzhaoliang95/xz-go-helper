@@ -1,11 +1,11 @@
 package rabbitmq
 
 import (
+	"github.com/liangzhaoliang95/xz-go-helper/support/logger"
 	"log"
 	"net"
 	"runtime/debug"
 	"strconv"
-	"support/logger"
 	"time"
 
 	"github.com/streadway/amqp"

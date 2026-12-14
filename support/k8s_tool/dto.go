@@ -6,7 +6,7 @@
 package k8s_tool
 
 import (
-	"support/json_util"
+	"github.com/liangzhaoliang95/xz-go-helper/support/json_util"
 
 	corev1 "k8s.io/api/core/v1"
 )

@@ -4,8 +4,8 @@ import (
 	"context"
 	"fmt"
 
-	"support/database"
-	"support/metadata"
+	"github.com/liangzhaoliang95/xz-go-helper/support/database"
+	"github.com/liangzhaoliang95/xz-go-helper/support/metadata"
 
 	"github.com/go-kratos/kratos/v2/middleware"
 	"github.com/go-kratos/kratos/v2/transport"

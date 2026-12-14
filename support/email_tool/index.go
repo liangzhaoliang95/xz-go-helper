@@ -7,7 +7,7 @@ package email_tool
 
 import (
 	"errors"
-	"support/logger"
+	"github.com/liangzhaoliang95/xz-go-helper/support/logger"
 
 	"gopkg.in/gomail.v2"
 )

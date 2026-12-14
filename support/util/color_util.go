@@ -1,9 +1,9 @@
 package util
 
 import (
+	logger "github.com/liangzhaoliang95/xz-go-helper/support/logger"
 	"image/color"
 	"strconv"
-	logger "support/logger"
 )
 
 var WHITE = color.RGBA{0xF5, 0xF8, 0xFA, 0xff}

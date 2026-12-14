@@ -2,7 +2,7 @@ package _set
 
 import (
 	"fmt"
-	"support/collection"
+	"github.com/liangzhaoliang95/xz-go-helper/support/collection"
 )
 
 var (

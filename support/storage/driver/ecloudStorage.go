@@ -4,13 +4,13 @@ import (
 	"bytes"
 	"errors"
 	"fmt"
+	"github.com/liangzhaoliang95/xz-go-helper/support/logger"
+	"github.com/liangzhaoliang95/xz-go-helper/support/storage/config"
+	"github.com/liangzhaoliang95/xz-go-helper/support/util"
 	"io"
 	"os"
 	"path"
 	"strings"
-	"support/logger"
-	"support/storage/config"
-	"support/util"
 	"time"
 
 	"github.com/huaweicloud/huaweicloud-sdk-go-v3/core/auth/global"
@@ -22,7 +22,7 @@ import (
 	// 2.iam方面只能通过华为的sdk 来获取临时ak，sk
 	// 3.华为云存储sdk 在使用过程中没有出现问题
 	// 4.移动和云 通过的源码sdk ,在使用临时ak sk 和securitytoken 方式处理对象时，没法传入securitytoken的header参数,所以弃用
-	// "support/storage/storagecore/ecloud-obs-go-sdk/obs"
+	// "github.com/liangzhaoliang95/xz-go-helper/support/storage/storagecore/ecloud-obs-go-sdk/obs"
 	"github.com/huaweicloud/huaweicloud-sdk-go-obs/obs"
 )
 

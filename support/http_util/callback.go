@@ -6,8 +6,8 @@
 package http_util
 
 import (
-	"support/httpClient"
-	"support/logger"
+	"github.com/liangzhaoliang95/xz-go-helper/support/httpClient"
+	"github.com/liangzhaoliang95/xz-go-helper/support/logger"
 	"time"
 )
 

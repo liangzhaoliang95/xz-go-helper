@@ -2,7 +2,7 @@ package k8s_tool
 
 import (
 	"context"
-	"support/logger"
+	"github.com/liangzhaoliang95/xz-go-helper/support/logger"
 
 	batchv1 "k8s.io/api/batch/v1"
 	corev1 "k8s.io/api/core/v1"

@@ -2,7 +2,7 @@ package http_util
 
 import (
 	"encoding/json"
-	"support/json_util"
+	"github.com/liangzhaoliang95/xz-go-helper/support/json_util"
 )
 
 type IResponse interface {

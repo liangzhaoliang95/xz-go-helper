@@ -2,9 +2,9 @@ package manager
 
 import (
 	"fmt"
-	"support/logger"
-	"support/storage/config"
-	"support/storage/driver"
+	"github.com/liangzhaoliang95/xz-go-helper/support/logger"
+	"github.com/liangzhaoliang95/xz-go-helper/support/storage/config"
+	"github.com/liangzhaoliang95/xz-go-helper/support/storage/driver"
 )
 
 // Corrected to return *storage.StorageConfig instead of *storage.StorageHelper

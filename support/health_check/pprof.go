@@ -1,7 +1,7 @@
 package health_check
 
 import (
-	"support/logger"
+	"github.com/liangzhaoliang95/xz-go-helper/support/logger"
 	"time"
 
 	"github.com/shirou/gopsutil/cpu"

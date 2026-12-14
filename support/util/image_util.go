@@ -2,9 +2,9 @@ package util
 
 import (
 	"bytes"
+	logger "github.com/liangzhaoliang95/xz-go-helper/support/logger"
 	"image"
 	"image/png"
-	logger "support/logger"
 )
 
 func Image2Bytes(m image.Image) (data []byte, errinfo error) {

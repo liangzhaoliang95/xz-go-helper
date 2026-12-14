@@ -2,12 +2,12 @@ package ffmpeg_tool
 
 import (
 	"fmt"
+	"github.com/liangzhaoliang95/xz-go-helper/support/bash_tool"
+	"github.com/liangzhaoliang95/xz-go-helper/support/logger"
 	"os/exec"
 	"regexp"
 	"strconv"
 	"strings"
-	"support/bash_tool"
-	"support/logger"
 )
 
 type IFfmpegTranscode interface {

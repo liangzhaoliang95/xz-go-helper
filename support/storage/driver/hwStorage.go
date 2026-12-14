@@ -3,12 +3,12 @@ package driver
 import (
 	"bytes"
 	"errors"
+	"github.com/liangzhaoliang95/xz-go-helper/support/logger"
+	"github.com/liangzhaoliang95/xz-go-helper/support/storage/config"
 	"io"
 	"os"
 	"path"
 	"strings"
-	"support/logger"
-	"support/storage/config"
 
 	"github.com/north-team/huawei-obs-sdk-go/obs"
 )

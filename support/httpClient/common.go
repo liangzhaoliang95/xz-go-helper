@@ -2,10 +2,10 @@ package httpClient
 
 import (
 	"fmt"
+	"github.com/liangzhaoliang95/xz-go-helper/support/json_util"
+	"github.com/liangzhaoliang95/xz-go-helper/support/logger"
+	"github.com/liangzhaoliang95/xz-go-helper/support/util"
 	"reflect"
-	"support/json_util"
-	"support/logger"
-	"support/util"
 	"time"
 
 	"github.com/go-resty/resty/v2"

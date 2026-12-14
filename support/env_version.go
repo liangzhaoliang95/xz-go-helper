@@ -1,9 +1,9 @@
 package support
 
 import (
+	"github.com/liangzhaoliang95/xz-go-helper/support/json_util"
 	"os"
 	"strings"
-	"support/json_util"
 )
 
 type VersionInfo struct {

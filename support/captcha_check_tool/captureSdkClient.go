@@ -1,7 +1,7 @@
 package captcha_check_tool
 
 import (
-	"support/logger"
+	"github.com/liangzhaoliang95/xz-go-helper/support/logger"
 
 	captcha "github.com/tencentcloud/tencentcloud-sdk-go/tencentcloud/captcha/v20190722"
 	"github.com/tencentcloud/tencentcloud-sdk-go/tencentcloud/common"

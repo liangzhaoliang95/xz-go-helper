@@ -3,7 +3,7 @@ package kratosmw
 import (
 	"encoding/json"
 	"fmt"
-	"support/logger"
+	"github.com/liangzhaoliang95/xz-go-helper/support/logger"
 
 	klog "github.com/go-kratos/kratos/v2/log"
 )

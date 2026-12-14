@@ -1,6 +1,6 @@
 package media
 
-import "support/logger"
+import "github.com/liangzhaoliang95/xz-go-helper/support/logger"
 
 const LastestInfoplistVersion = "2.12"
 

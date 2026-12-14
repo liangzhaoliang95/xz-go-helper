@@ -1,7 +1,7 @@
 package manager
 
 import (
-	"support/storage/config"
+	"github.com/liangzhaoliang95/xz-go-helper/support/storage/config"
 
 	"gorm.io/gorm"
 )

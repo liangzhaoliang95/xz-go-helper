@@ -5,6 +5,7 @@ import (
 	"compress/gzip"
 	"encoding/json"
 	"fmt"
+	"github.com/liangzhaoliang95/xz-go-helper/support/logger"
 	"image"
 	"io"
 	"io/fs"
@@ -14,7 +15,6 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
-	"support/logger"
 
 	"github.com/disintegration/imaging"
 	"github.com/pkg/errors"

@@ -8,9 +8,9 @@ package ip2region
 import (
 	"context"
 	"fmt"
-	"support/logger"
-	"support/util"
-	"support/util/http_util"
+	"github.com/liangzhaoliang95/xz-go-helper/support/logger"
+	"github.com/liangzhaoliang95/xz-go-helper/support/util"
+	"github.com/liangzhaoliang95/xz-go-helper/support/util/http_util"
 
 	"github.com/gin-gonic/gin"
 	"github.com/go-kratos/kratos/v2/middleware/tracing"

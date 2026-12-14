@@ -2,8 +2,8 @@ package ip2region
 
 import (
 	"errors"
+	"github.com/liangzhaoliang95/xz-go-helper/support/logger"
 	"strings"
-	"support/logger"
 	"time"
 
 	"github.com/lionsoul2014/ip2region/binding/golang/xdb"

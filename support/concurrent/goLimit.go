@@ -1,8 +1,8 @@
 package concurrent
 
 import (
+	"github.com/liangzhaoliang95/xz-go-helper/support/logger"
 	"runtime/debug"
-	"support/logger"
 	"sync"
 )
 

@@ -2,11 +2,11 @@ package ffmpeg_tool
 
 import (
 	"fmt"
+	"github.com/liangzhaoliang95/xz-go-helper/support/logger"
 	"os"
 	"os/exec"
 	"strconv"
 	"strings"
-	"support/logger"
 )
 
 func GetVideoDuration(videoPath string) int64 {

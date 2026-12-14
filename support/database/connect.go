@@ -7,10 +7,10 @@ package database
 
 import (
 	"fmt"
+	"github.com/liangzhaoliang95/xz-go-helper/support/logger"
+	"github.com/liangzhaoliang95/xz-go-helper/support/sony_flake_util"
 	"log"
 	"strconv"
-	"support/logger"
-	"support/sony_flake_util"
 	"time"
 
 	"github.com/jmoiron/sqlx"

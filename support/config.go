@@ -3,9 +3,10 @@ package support
 import (
 	"bytes"
 	"io/ioutil"
-	"support/json_util"
-	"support/logger"
-	"support/pauth"
+
+	"github.com/liangzhaoliang95/xz-go-helper/support/json_util"
+	"github.com/liangzhaoliang95/xz-go-helper/support/logger"
+	"github.com/liangzhaoliang95/xz-go-helper/support/pauth"
 
 	"net/http"
 	"os"

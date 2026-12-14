@@ -3,7 +3,7 @@ package aliyun
 import (
 	"errors"
 	"fmt"
-	"support/crypt"
+	"github.com/liangzhaoliang95/xz-go-helper/support/crypt"
 )
 
 type PullStreamInfo struct {

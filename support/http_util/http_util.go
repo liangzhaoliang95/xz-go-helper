@@ -5,6 +5,8 @@ import (
 	"crypto/tls"
 	"errors"
 	"fmt"
+	"github.com/liangzhaoliang95/xz-go-helper/support/logger"
+	"github.com/liangzhaoliang95/xz-go-helper/support/util"
 	"io"
 	"io/ioutil"
 	"mime"
@@ -15,8 +17,6 @@ import (
 	"path"
 	"strconv"
 	"strings"
-	"support/logger"
-	"support/util"
 	"time"
 )
 

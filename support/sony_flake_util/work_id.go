@@ -2,11 +2,11 @@ package sony_flake_util
 
 import (
 	"fmt"
+	"github.com/liangzhaoliang95/xz-go-helper/support/logger"
+	"github.com/liangzhaoliang95/xz-go-helper/support/time_util"
+	"github.com/liangzhaoliang95/xz-go-helper/support/util"
+	"github.com/liangzhaoliang95/xz-go-helper/support/util/retry"
 	"runtime/debug"
-	"support/logger"
-	"support/time_util"
-	"support/util"
-	"support/util/retry"
 	"time"
 
 	"gorm.io/gorm"

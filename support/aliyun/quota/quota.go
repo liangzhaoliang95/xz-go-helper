@@ -2,7 +2,7 @@
 package aliyun_quota
 
 import (
-	"support/logger"
+	"github.com/liangzhaoliang95/xz-go-helper/support/logger"
 
 	openapi "github.com/alibabacloud-go/darabonba-openapi/v2/client"
 	quotas20200510 "github.com/alibabacloud-go/quotas-20200510/v2/client"

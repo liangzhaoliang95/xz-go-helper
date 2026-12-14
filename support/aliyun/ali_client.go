@@ -1,7 +1,7 @@
 package aliyun
 
 import (
-	"support/logger"
+	"github.com/liangzhaoliang95/xz-go-helper/support/logger"
 
 	openapi "github.com/alibabacloud-go/darabonba-openapi/v2/client"
 	live20161101 "github.com/alibabacloud-go/live-20161101/client"

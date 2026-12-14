@@ -1,4 +1,4 @@
-module support
+module github.com/liangzhaoliang95/xz-go-helper
 
 go 1.25.0
 
@@ -17,7 +17,6 @@ require (
 	github.com/gin-contrib/pprof v1.5.4
 	github.com/gin-gonic/gin v1.12.0
 	github.com/go-kratos/kratos/v2 v2.9.2
-	github.com/go-playground/assert/v2 v2.2.0
 	github.com/go-redis/redis/v8 v8.11.5
 	github.com/go-resty/resty/v2 v2.17.2
 	github.com/huaweicloud/huaweicloud-sdk-go-obs v3.26.3+incompatible
@@ -35,7 +34,6 @@ require (
 	github.com/smartwalle/alipay/v3 v3.2.30
 	github.com/sohaha/zlsgo v1.7.21
 	github.com/streadway/amqp v1.1.0
-	github.com/stretchr/testify v1.11.1
 	github.com/talentkai/gorm-dameng v1.0.5
 	github.com/tencentcloud/tencentcloud-sdk-go/tencentcloud/asr v1.3.131
 	github.com/tencentcloud/tencentcloud-sdk-go/tencentcloud/captcha v1.3.52
@@ -48,7 +46,6 @@ require (
 	golang.org/x/crypto v0.52.0
 	gopkg.in/gomail.v2 v2.0.0-20160411212932-81ebce5c23df
 	gopkg.in/mgo.v2 v2.0.0-20190816093944-a6b53ec6cb22
-	gorm.io/datatypes v1.2.7
 	gorm.io/driver/mysql v1.6.0
 	gorm.io/gorm v1.31.1
 	k8s.io/api v0.35.0

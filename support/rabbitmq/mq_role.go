@@ -2,7 +2,7 @@ package rabbitmq
 
 import (
 	"errors"
-	"support/logger"
+	"github.com/liangzhaoliang95/xz-go-helper/support/logger"
 	"time"
 
 	uuid "github.com/satori/go.uuid"

@@ -8,10 +8,10 @@ package ffmpeg_tool
 import (
 	"errors"
 	"fmt"
+	"github.com/liangzhaoliang95/xz-go-helper/support/bash_tool"
+	"github.com/liangzhaoliang95/xz-go-helper/support/logger"
 	"os/exec"
 	"strings"
-	"support/bash_tool"
-	"support/logger"
 
 	uuid "github.com/satori/go.uuid"
 )

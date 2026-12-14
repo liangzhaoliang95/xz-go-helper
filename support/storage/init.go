@@ -7,10 +7,10 @@ package storage
 
 import (
 	"errors"
-	"support/logger"
-	"support/storage/config"
-	"support/storage/driver"
-	"support/storage/manager"
+	"github.com/liangzhaoliang95/xz-go-helper/support/logger"
+	"github.com/liangzhaoliang95/xz-go-helper/support/storage/config"
+	"github.com/liangzhaoliang95/xz-go-helper/support/storage/driver"
+	"github.com/liangzhaoliang95/xz-go-helper/support/storage/manager"
 
 	"gorm.io/gorm"
 )

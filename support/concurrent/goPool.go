@@ -4,8 +4,8 @@ package concurrent
 
 import (
 	"fmt"
+	"github.com/liangzhaoliang95/xz-go-helper/support/logger"
 	"runtime/debug"
-	"support/logger"
 	"time"
 )
 

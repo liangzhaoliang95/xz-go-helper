@@ -6,7 +6,7 @@
 package ptypes
 
 import (
-	"support/json_util"
+	"github.com/liangzhaoliang95/xz-go-helper/support/json_util"
 )
 
 type BoolStr bool

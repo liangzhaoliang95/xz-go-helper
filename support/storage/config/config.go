@@ -1,6 +1,6 @@
 package config
 
-import "support/ptypes"
+import "github.com/liangzhaoliang95/xz-go-helper/support/ptypes"
 
 type URLPath struct {
 	ID         int64
