@@ -184,9 +184,15 @@ func main() {
 - **本地 IP 归属地查询**需要自行准备 XDB 数据库文件，并将路径传给 `NewIp2RegionUtil`。
 - **HTTP 下载与 AES 兼容接口**有固定行为。`Down2File` 和 `Down2Memory` 跳过 TLS 证书校验，`CommonEncrypt` 选用 AES-CBC 时使用固定 IV。
 
-## 创建版本标签
+## 发布新版本
 
-在准备发布的分支上运行 `make tag`（需要 Python 3）。命令会将 `version.json` 的补丁号加一，提交版本文件并创建本地附注标签。例如，当前版本为 `0.1.1` 时会生成 `v0.1.2`。运行 `git push --atomic origin HEAD v0.1.2` 将分支和标签推送到远端。
+在准备发布的分支上运行 `make tag`（需要 Python 3 和远端推送权限）。命令会把 `version.json` 的补丁号加一，提交版本文件，创建附注标签，并将当前分支和标签一起推送到 `origin`。如果上一次推送未成功，重新运行会继续发布同一个版本。需要使用其他远端时，可在命令中设置 `RELEASE_REMOTE`。
+
+例如，发布 `v0.1.2` 后，其他项目可安装 Gin 组件。
+
+```bash
+go get github.com/liangzhaoliang95/xz-go-helper/gin_server/app@v0.1.2
+```
 
 ## 许可证
 
