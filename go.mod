@@ -36,7 +36,6 @@ require (
 	github.com/smartwalle/alipay/v3 v3.2.30
 	github.com/sohaha/zlsgo v1.7.21
 	github.com/streadway/amqp v1.1.0
-	github.com/stretchr/testify v1.11.1
 	github.com/talentkai/gorm-dameng v1.0.5
 	github.com/tencentcloud/tencentcloud-sdk-go/tencentcloud/asr v1.3.131
 	github.com/tencentcloud/tencentcloud-sdk-go/tencentcloud/captcha v1.3.52
