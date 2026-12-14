@@ -4,7 +4,7 @@ xz-go-helper 是一个 Go 工具库。仓库内的包共用一个模块和版本
 
 ## 安装
 
-需要 Go 1.25.0 或更高版本。在你的 Go 项目中安装要用的包。
+`master` 分支需要 Go 1.27.5 或更高版本。在你的 Go 项目中安装要用的包。
 
 ```bash
 go get github.com/liangzhaoliang95/xz-go-helper/support/time_util@v0.1.0

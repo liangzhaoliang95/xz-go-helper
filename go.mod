@@ -1,6 +1,6 @@
 module github.com/liangzhaoliang95/xz-go-helper
 
-go 1.25.0
+go 1.27.5
 
 require (
 	github.com/alibabacloud-go/darabonba-openapi v0.2.1
