@@ -1,0 +1,19 @@
+# IDEs
+.idea/
+.vscode/
+*.iml
+
+# Operating systems
+.[Dd][Ss]_Store
+Thumbs.db
+
+# Local environment files
+.env
+.env.*
+!.env.example
+!.env.sample
+
+# Go test binaries and reports
+*.test
+*.prof
+coverage.out
