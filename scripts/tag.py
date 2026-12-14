@@ -18,10 +18,43 @@ def create_tag(tag, commit):
     print(f"已创建本地标签 {tag}")
 
 
-def publish(remote, branch, tag):
+def github_repository(remote_url):
+    match = re.fullmatch(
+        r"(?:https://github\.com/|ssh://git@github\.com/|git@github\.com:)"
+        r"([A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+?)(?:\.git)?/?",
+        remote_url,
+    )
+    return match[1] if match else None
+
+
+def github_release_status(repository, tag):
+    result = subprocess.run(
+        ["gh", "api", f"repos/{repository}/releases/tags/{tag}", "--jq", ".draft"],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+    )
+    if result.returncode == 0:
+        return "draft" if result.stdout.strip() == "true" else "published"
+    if "(HTTP 404)" in result.stderr:
+        return "missing"
+    raise SystemExit(result.stderr.strip() or "无法查询 GitHub Release。")
+
+
+def publish_github_release(repository, tag, status="missing"):
+    if status == "draft":
+        args = ["edit", tag, "--draft=false"]
+    else:
+        args = ["create", tag, "--verify-tag", "--title", tag, "--generate-notes"]
+    subprocess.run(["gh", "release", *args, "--repo", repository], cwd=ROOT, check=True)
+
+
+def publish(remote, branch, tag, repository):
     tag_ref = f"refs/tags/{tag}"
     git("merge-base", "--is-ancestor", f"{tag_ref}^{{commit}}", branch)
     git("push", "--atomic", "--", remote, branch, tag_ref)
+    if repository:
+        publish_github_release(repository, tag)
     print(f"已发布 {tag}，可通过 go get 安装。")
 
 
@@ -41,18 +74,32 @@ def release():
 
     branch = git("symbolic-ref", "HEAD")
     remote = os.environ.get("RELEASE_REMOTE") or "origin"
+    remote_url = git("remote", "get-url", "--push", remote) if remote in git("remote").splitlines() else remote
+    repository = github_repository(remote_url)
+    if repository:
+        try:
+            subprocess.run(
+                ["gh", "auth", "status", "--hostname", "github.com"],
+                cwd=ROOT,
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+                check=True,
+            )
+        except (FileNotFoundError, subprocess.CalledProcessError):
+            raise SystemExit("发布到 GitHub 需要安装 gh，并先完成 gh auth login。") from None
+
     current_tag = f"v{version}"
     current_ref = f"refs/tags/{current_tag}"
     major, minor, patch = version.split(".")
     next_version = f"{major}.{minor}.{int(patch) + 1}"
     tag = f"v{next_version}"
     next_ref = f"refs/tags/{tag}"
-    remote_refs = git("ls-remote", "--refs", "--", remote, current_ref, next_ref)
+    remote_refs = git("ls-remote", "--refs", "--", remote_url, current_ref, next_ref)
     remote_tags = {ref: oid for oid, ref in (line.split() for line in remote_refs.splitlines())}
 
     if git("tag", "--list", current_tag):
         if current_ref not in remote_tags:
-            publish(remote, branch, current_tag)
+            publish(remote, branch, current_tag, repository)
             return
         if git("rev-parse", current_ref) != remote_tags[current_ref]:
             raise SystemExit(f"本地与远端的 {current_tag} 标签指向不同对象，请检查后重试。")
@@ -60,7 +107,13 @@ def release():
         commit = git("log", "-1", "--format=%H", "--", "version.json")
         if git("show", "-s", "--format=%s", commit) == f"chore: Release {current_tag}":
             create_tag(current_tag, commit)
-            publish(remote, branch, current_tag)
+            publish(remote, branch, current_tag, repository)
+            return
+
+    if repository and current_ref in remote_tags:
+        status = github_release_status(repository, current_tag)
+        if status != "published":
+            publish_github_release(repository, current_tag, status)
             return
 
     if next_ref in remote_tags or git("tag", "--list", tag):
@@ -75,7 +128,7 @@ def release():
         raise
 
     create_tag(tag, "HEAD")
-    publish(remote, branch, tag)
+    publish(remote, branch, tag, repository)
 
 
 if __name__ == "__main__":
@@ -87,5 +140,7 @@ if __name__ == "__main__":
 
     try:
         release()
+    except subprocess.CalledProcessError as error:
+        raise SystemExit(f"发布命令执行失败，退出码 {error.returncode}。") from None
     finally:
         lock.rmdir()

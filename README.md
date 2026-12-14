@@ -186,7 +186,9 @@ func main() {
 
 ## 发布新版本
 
-在准备发布的分支上运行 `make tag`（需要 Python 3 和远端推送权限）。命令会把 `version.json` 的补丁号加一，提交版本文件，创建附注标签，并将当前分支和标签一起推送到 `origin`。如果上一次推送未成功，重新运行会继续发布同一个版本。需要使用其他远端时，可在命令中设置 `RELEASE_REMOTE`。
+在准备发布的分支上运行 `make tag`。命令会把 `version.json` 的补丁号加一，提交版本文件，推送当前分支与附注标签，并为 GitHub 仓库创建 Release。如果上一次推送或创建 Release 失败，重新运行会继续发布同一个版本。
+
+运行环境需要 Python 3 和远端推送权限。发布到 GitHub 还需要安装 GitHub CLI 并运行 `gh auth login`。默认远端为 `origin`，可通过 `RELEASE_REMOTE` 指定其他远端。
 
 例如，发布 `v0.1.2` 后，其他项目可安装 Gin 组件。
 
