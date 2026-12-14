@@ -30,3 +30,7 @@ func main() {
 - `support/ffmpeg_tool` 的转码功能依赖 FFmpeg。
 - `support/docx` 的 Markdown 转 Word 功能依赖 Pandoc，PDF 转图片功能依赖 Ghostscript。
 - `support/pay_tool` 使用 `NewPayClient(Config)` 创建支付宝客户端。由调用方提供应用 ID、应用私钥、支付宝公钥、通知 URL 和订单标题。启用接口内容加密时填写 `AESKey`。
+
+## 许可证
+
+本项目原创代码采用 [Apache License 2.0](LICENSE)。第三方代码和资源遵循各自的许可条款。
