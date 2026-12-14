@@ -42,6 +42,7 @@ func GetConfigFromServer(conf *string, configServer map[string]string, config an
 		var params = make(map[string]string)
 		params["branch"] = configServer["branch"]
 		params["path"] = *conf
+		params["project"] = *conf
 
 		var url = "http://" + configServer["host"] + "/config/getConfig?" + pauth.GetQueryString(params, nil)
 		logger.Info("get config from %s\n", url)
