@@ -75,7 +75,7 @@ go doc github.com/liangzhaoliang95/xz-go-helper/support/time_util.GetTimeStr
 
 | 需要做什么 | 包 | 常用入口 |
 | --- | --- | --- |
-| 通过 GitHub 或 GitLab 查询分支、检查基线和构建标签、读取仓库文件 | [`support/gitapi`](support/gitapi/) | `Config.Open`、`BranchHead`、`ContainsBase`、`BuildTag`、`File` |
+| 通过 GitHub 或 GitLab 查询分支、检查基线、读取仓库文件，GitLab 另支持构建标签检查 | [`support/gitapi`](support/gitapi/) | `Config.Open`、`BranchHead`、`ContainsBase`、`BuildTag`、`File` |
 | 查询 GitLab 项目、提交和分支，管理分支保护 | [`support/gitlab`](support/gitlab/) | `NewClient`、`ListProjects`、`GetCommitsBetweenTags`、`ProtectBranch` |
 | 企业微信登录、用户和部门查询 | [`support/workwechat`](support/workwechat/) | `NewClient`、`GetAccessToken`、`GetUserInfo`、`GetDepartmentList` |
 | 封装 Gin 控制器、绑定和校验参数、统一 JSON 响应、恢复 panic | [`gin_server/app`](gin_server/app/) | `WrapGinController`、`BindAndValid`、`Begin`、`WithResponseFormatter`、`EndJSON`、`Recovery` |
@@ -91,6 +91,8 @@ go doc github.com/liangzhaoliang95/xz-go-helper/support/time_util.GetTimeStr
 | 监听进程退出信号、获取停止通知 | [`support/grace_stop`](support/grace_stop/) | `MonitorStop`、`GetStopChan`、`RegisterShutdown`、`Trigger`、`Wait` |
 | 用本地 XDB 查询 IP 所在地区和运营商 | [`support/ip2region`](support/ip2region/) | `NewIp2RegionUtil`、`NewIp2RegionUtilWithLayout`、`GetRegion` |
 | 根据 kubeconfig 创建客户端、管理 Job 和查询 Pod 状态 | [`support/k8s_tool`](support/k8s_tool/) | `InitK8sWrapClientFromFile`、`GetK8sWrapClient`、`CreateJob`、`GetPodStatusByJob` |
+
+GitHub 的 `BuildTag` 不再分页遍历标签，调用会返回可用 `errors.Is(err, errors.ErrUnsupported)` 识别的错误。请在构建 Agent 上使用 Git 检查标签。GitLab 继续按前缀查询最新一条标签。
 
 `support/http_util` 的下载接口会校验 HTTPS 证书，使用私有证书时需要让运行环境信任签发机构。旧版 `support/util/http_util` 的 `HttpGet`、`HttpGetFile`、`Down` 和 `HttpPost` 遇到非 2xx 响应会返回错误。
 

@@ -19,7 +19,7 @@ type Repository interface {
 	// 分支不存在时返回空 SHA。
 	BranchHead(branch string) (string, error)
 	ContainsBase(branch, head string) (bool, error)
-	// 返回指向 head 且符合构建前缀的 tag，没有则返回空字符串。
+	// 仅当最新匹配的 tag 指向 head 时返回其名称。GitHub 返回 errors.ErrUnsupported。
 	BuildTag(branch, head, prefix string) (string, error)
 	File(path, ref string) ([]byte, error)
 }

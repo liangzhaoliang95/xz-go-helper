@@ -35,10 +35,10 @@ func newGitHub(c Config) (*gitHubRepo, error) {
 
 var errNotFound = errors.New("GitHub 资源不存在或无访问权限 (404)")
 
-func (g *gitHubRepo) get(endpoint string, result any) (bool, error) {
+func (g *gitHubRepo) get(endpoint string, result any) error {
 	req, err := http.NewRequest(http.MethodGet, g.base+endpoint, nil)
 	if err != nil {
-		return false, err
+		return err
 	}
 	req.Header.Set("Authorization", "Bearer "+g.token)
 	req.Header.Set("Accept", "application/vnd.github+json")
@@ -47,25 +47,25 @@ func (g *gitHubRepo) get(endpoint string, result any) (bool, error) {
 	}
 	resp, err := g.client.Do(req)
 	if err != nil {
-		return false, err
+		return err
 	}
 	defer resp.Body.Close()
 	if resp.StatusCode == http.StatusNotFound {
-		return false, errNotFound
+		return errNotFound
 	}
 	if resp.StatusCode != http.StatusOK {
-		return false, fmt.Errorf("GitHub API 请求失败 (%s)", resp.Status)
+		return fmt.Errorf("GitHub API 请求失败 (%s)", resp.Status)
 	}
 	if raw, ok := result.(*[]byte); ok {
 		const maxFileSize = 1 << 20
 		*raw, err = io.ReadAll(io.LimitReader(resp.Body, maxFileSize+1))
 		if len(*raw) > maxFileSize {
-			return false, errors.New("GitHub 文件超过 1 MiB 限制")
+			return errors.New("GitHub 文件超过 1 MiB 限制")
 		}
 	} else {
 		err = json.NewDecoder(resp.Body).Decode(result)
 	}
-	return strings.Contains(resp.Header.Get("Link"), `rel="next"`), err
+	return err
 }
 
 func TestGitHubConnection(c Config) error {
@@ -74,7 +74,7 @@ func TestGitHubConnection(c Config) error {
 		return err
 	}
 	var user struct{ Login string }
-	if _, err = g.get("/user", &user); err != nil {
+	if err = g.get("/user", &user); err != nil {
 		return err
 	}
 	if user.Login == "" {
@@ -87,7 +87,7 @@ func (g *gitHubRepo) defaultBranch() (string, error) {
 	var repo struct {
 		DefaultBranch string `json:"default_branch"`
 	}
-	if _, err := g.get("", &repo); err != nil {
+	if err := g.get("", &repo); err != nil {
 		return "", err
 	}
 	if repo.DefaultBranch == "" {
@@ -98,11 +98,11 @@ func (g *gitHubRepo) defaultBranch() (string, error) {
 
 func (g *gitHubRepo) BranchHead(branch string) (string, error) {
 	var b struct{ Commit struct{ SHA string } }
-	_, err := g.get("/branches/"+url.PathEscape(branch), &b)
+	err := g.get("/branches/"+url.PathEscape(branch), &b)
 	if errors.Is(err, errNotFound) {
 		// 仅读取仓库信息不能确认 Contents 权限，用相同权限的分支列表区分无权访问和分支缺失。
 		var branches []struct{}
-		_, err = g.get("/branches?per_page=1", &branches)
+		err = g.get("/branches?per_page=1", &branches)
 		return "", err
 	}
 	if err != nil {
@@ -123,7 +123,7 @@ func (g *gitHubRepo) ContainsBase(branch, head string) (bool, error) {
 		return true, nil
 	}
 	var cmp struct{ Status string }
-	if _, err = g.get("/compare/"+url.PathEscape(base)+"..."+url.PathEscape(head)+"?per_page=1", &cmp); err != nil {
+	if err = g.get("/compare/"+url.PathEscape(base)+"..."+url.PathEscape(head)+"?per_page=1", &cmp); err != nil {
 		return false, err
 	}
 	switch cmp.Status {
@@ -136,26 +136,9 @@ func (g *gitHubRepo) ContainsBase(branch, head string) (bool, error) {
 	}
 }
 
-func (g *gitHubRepo) BuildTag(_, head, prefix string) (string, error) {
-	// GitHub 不保证按创建时间排序，按提交 SHA 查找，不能只取第一页的首个 tag。
-	for page := 1; ; page++ {
-		var tags []struct {
-			Name   string
-			Commit struct{ SHA string }
-		}
-		more, err := g.get(fmt.Sprintf("/tags?per_page=100&page=%d", page), &tags)
-		if err != nil {
-			return "", err
-		}
-		for _, tag := range tags {
-			if tag.Commit.SHA == head && strings.HasPrefix(tag.Name, prefix) {
-				return tag.Name, nil
-			}
-		}
-		if !more || len(tags) == 0 {
-			return "", nil
-		}
-	}
+// GitHub 的标签列表不能按前缀和创建时间只取最新一条，交由构建 Agent 检查。
+func (g *gitHubRepo) BuildTag(string, string, string) (string, error) {
+	return "", fmt.Errorf("GitHub 不支持按前缀直接获取最新构建标签: %w", errors.ErrUnsupported)
 }
 
 func (g *gitHubRepo) File(path, ref string) ([]byte, error) {
@@ -164,7 +147,7 @@ func (g *gitHubRepo) File(path, ref string) ([]byte, error) {
 		parts[i] = url.PathEscape(part)
 	}
 	var data []byte
-	_, err := g.get("/contents/"+strings.Join(parts, "/")+"?ref="+url.QueryEscape(ref), &data)
+	err := g.get("/contents/"+strings.Join(parts, "/")+"?ref="+url.QueryEscape(ref), &data)
 	if errors.Is(err, errNotFound) {
 		return nil, nil
 	}

@@ -1,6 +1,7 @@
 package gitapi
 
 import (
+	"errors"
 	"fmt"
 	"net/http"
 	"net/http/httptest"
@@ -48,13 +49,6 @@ func TestGitHubRepository(t *testing.T) {
 			fmt.Fprint(w, `{"status":"ahead"}`)
 		case "/api/v3/repos/org/app/compare/trunk...old":
 			fmt.Fprint(w, `{"status":"diverged"}`)
-		case "/api/v3/repos/org/app/tags":
-			if r.URL.Query().Get("page") == "1" {
-				w.Header().Set("Link", `<https://example.com/next>; rel="next"`)
-				fmt.Fprint(w, `[{"name":"v1","commit":{"sha":"old"}},{"name":"other","commit":{"sha":"abcd"}}]`)
-			} else {
-				fmt.Fprint(w, `[{"name":"v2","commit":{"sha":"abcd"}}]`)
-			}
 		case "/api/v3/repos/org/app/contents/app%20foo/version.json":
 			if r.URL.Query().Get("ref") != "abcd" || r.Header.Get("Accept") != "application/vnd.github.raw+json" {
 				t.Error("wrong file request")
@@ -97,8 +91,8 @@ func TestGitHubRepository(t *testing.T) {
 			t.Fatalf("comparison: %v %v", ok, err)
 		}
 	}
-	if tag, err := repo.BuildTag("feature/test", head, "v"); err != nil || tag != "v2" {
-		t.Fatalf("tag: %q %v", tag, err)
+	if _, err := repo.BuildTag("feature/test", head, "v"); !errors.Is(err, errors.ErrUnsupported) {
+		t.Fatalf("GitHub tag check should be delegated to the agent: %v", err)
 	}
 	if data, err := repo.File("app foo/version.json", head); err != nil || string(data) != `{"needBuild":true}` {
 		t.Fatalf("file: %q %v", data, err)
@@ -118,8 +112,9 @@ func TestGitLabRepository(t *testing.T) {
 		case "/api/v4/projects/42/repository/branches/main":
 			fmt.Fprint(w, `{"name":"main","commit":{"id":"abc"}}`)
 		case "/api/v4/projects/42/repository/tags":
-			if r.URL.Query().Get("search") != "^main" {
-				t.Error("tag prefix lost")
+			q := r.URL.Query()
+			if q.Get("search") != "^main" || q.Get("order_by") != "updated" || q.Get("sort") != "desc" || q.Get("per_page") != "1" {
+				t.Errorf("unexpected tag query: %v", q)
 			}
 			fmt.Fprint(w, `[{"name":"main.3","commit":{"id":"abc"}}]`)
 		case "/api/v4/projects/42/repository/files/pkg/version.json/raw":
