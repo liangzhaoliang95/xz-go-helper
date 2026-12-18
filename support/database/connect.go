@@ -26,6 +26,19 @@ var dateBaseConfig DataBaseConfig
 var err error
 
 func Init(cfg DataBaseConfig, cloudProvider, serviceName string) {
+	InitConnection(cfg)
+	// 初始化雪花id生成器
+	sony_flake_util.Register(
+		cloudProvider,
+		serviceName,
+		func() *gorm.DB {
+			return GetConnection()
+		},
+	)
+}
+
+// InitConnection 初始化连接池，不注册雪花 ID 或写入业务数据库。
+func InitConnection(cfg DataBaseConfig) {
 	dateBaseConfig = cfg
 	dbLogger := GormDefaultLogger.LogMode(cfg.GormLogLevel)
 	var dsn string
@@ -71,14 +84,6 @@ func Init(cfg DataBaseConfig, cloudProvider, serviceName string) {
 	// 设置读db，目前没有读写分离，共用一个
 	rdb = wdb
 
-	// 初始化雪花id生成器
-	sony_flake_util.Register(
-		cloudProvider,
-		serviceName,
-		func() *gorm.DB {
-			return GetConnection()
-		},
-	)
 	// 启动连接池监控
 	go monitorConnectionPool(wdb)
 }

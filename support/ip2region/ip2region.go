@@ -9,7 +9,16 @@ import (
 	"github.com/lionsoul2014/ip2region/binding/golang/xdb"
 )
 
+// RegionLayout 指定 XDB 数据列的顺序。
+type RegionLayout int
+
+const (
+	LayoutLegacy      RegionLayout = iota // 国家|区域|省|市|运营商
+	LayoutWithISOCode                     // 国家|省|市|运营商|国家代码
+)
+
 type Ip2RegionUtil struct {
+	layout  RegionLayout
 	version *xdb.Version
 	cBuff   []byte
 }
@@ -33,7 +42,15 @@ const (
 
 // 加载ip2region.xdb文件到内存(10M左右)
 func NewIp2RegionUtil(dbPath string) (*Ip2RegionUtil, error) {
-	util := &Ip2RegionUtil{}
+	return NewIp2RegionUtilWithLayout(dbPath, LayoutLegacy)
+}
+
+// NewIp2RegionUtilWithLayout 使用指定的列顺序加载 XDB，避免根据字段值猜测格式。
+func NewIp2RegionUtilWithLayout(dbPath string, layout RegionLayout) (*Ip2RegionUtil, error) {
+	if layout != LayoutLegacy && layout != LayoutWithISOCode {
+		return nil, errors.New("unsupported XDB layout")
+	}
+	util := &Ip2RegionUtil{layout: layout}
 	var err error
 	util.cBuff, err = xdb.LoadContentFromFile(dbPath)
 	if err != nil {
@@ -116,10 +133,18 @@ func (i *Ip2RegionUtil) getRegionSlice(ip string) ([]string, error) {
 
 	logger.Info("region: %s, took: %s\n", regionStr, time.Since(tStart))
 
+	return parseRegion(regionStr, i.layout)
+}
+
+func parseRegion(regionStr string, layout RegionLayout) ([]string, error) {
 	// 中国|0|江苏省|南京市|电信
 	splitRegion := strings.Split(regionStr, "|")
+
 	if len(splitRegion) != 5 {
 		return nil, errors.New("regionStr split error")
+	}
+	if layout == LayoutWithISOCode {
+		splitRegion = []string{splitRegion[0], "", splitRegion[1], splitRegion[2], splitRegion[3]}
 	}
 	for j := range splitRegion {
 		if splitRegion[j] == "0" {
