@@ -92,6 +92,8 @@ go doc github.com/liangzhaoliang95/xz-go-helper/support/time_util.GetTimeStr
 | 用本地 XDB 查询 IP 所在地区和运营商 | [`support/ip2region`](support/ip2region/) | `NewIp2RegionUtil`、`NewIp2RegionUtilWithLayout`、`GetRegion` |
 | 根据 kubeconfig 创建客户端、管理 Job 和查询 Pod 状态 | [`support/k8s_tool`](support/k8s_tool/) | `InitK8sWrapClientFromFile`、`GetK8sWrapClient`、`CreateJob`、`GetPodStatusByJob` |
 
+`support/http_util` 的下载接口会校验 HTTPS 证书，使用私有证书时需要让运行环境信任签发机构。旧版 `support/util/http_util` 的 `HttpGet`、`HttpGetFile`、`Down` 和 `HttpPost` 遇到非 2xx 响应会返回错误。
+
 ### 对象存储与云服务
 
 | 需要做什么 | 包 | 常用入口 |
@@ -106,6 +108,10 @@ go doc github.com/liangzhaoliang95/xz-go-helper/support/time_util.GetTimeStr
 | 通过 SMTP 发送邮件 | [`support/email_tool`](support/email_tool/) | `InitEmailToolClient`、`SendEmail` |
 | 给企业微信机器人发 Markdown 消息 | [`support/util/notify_qywx`](support/util/notify_qywx/) | `GetMarkDownMsg`、`SendNotify` |
 | 生成支付宝网页支付链接或预创建二维码 | [`support/pay_tool`](support/pay_tool/) | `NewPayClient`、`GenPayUrl`、`TradePreCreate` |
+
+目录操作将 `src` 和 `src/` 视为同一个目录，均不匹配 `src-backup/`。需要按任意前缀查询时用 `ListObjects`。上传或移动到桶根目录时，空目标目录生成的对象键为 `a.txt`，显式传入 `/` 则生成 `/a.txt`。空目录前缀会匹配整个桶，调用 `DeleteFolder` 前请确认范围。
+
+批量操作允许部分成功，返回的错误包含失败对象，可用 `errors.Is` 检查具体原因。移动对象时，只有复制成功且指定的 ACL 设置成功后才删除源对象。设置 ACL 失败时，目标副本可能已经存在。MinIO 驱动的 `SetObjectAcl` 返回 `errors.ErrUnsupported`。
 
 ### 文档、图表与媒体
 
