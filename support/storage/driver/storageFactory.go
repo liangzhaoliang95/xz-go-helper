@@ -14,6 +14,8 @@ import (
 
 const (
 	ProviderAli       = "ali"
+	ProviderOss       = "oss"
+	ProviderObs       = "obs"
 	ProviderHuawei    = "huawei"
 	ProviderEcloudObs = "ecloudObs"
 	ProviderMinio     = "minio"
@@ -29,7 +31,7 @@ func New2(config *config.StorageConfig) (*StorageHelper, error) {
 	EndpointInternal := config.EndpointInternal
 	var st Storage
 	switch Provider {
-	case ProviderAli:
+	case ProviderAli, ProviderOss:
 
 		aliEndPoint := Endpoint
 		if isInternal && len(EndpointInternal) != 0 {
@@ -52,7 +54,7 @@ func New2(config *config.StorageConfig) (*StorageHelper, error) {
 			st:            st,
 			storageConfig: config,
 		}, nil
-	case ProviderEcloudObs:
+	case ProviderEcloudObs, ProviderObs:
 		logger.Info("create ecloud obs client")
 		ecloudObsStorageValue, err := NewEcloudObsStorage(config)
 		if err != nil {

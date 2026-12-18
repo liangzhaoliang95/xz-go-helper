@@ -77,7 +77,7 @@ func Middlewares(m ...middleware.Middleware) gin.HandlerFunc {
 		if ginCtx, ok := FromGinContext(ctx); ok {
 			thttp.SetOperation(ctx, ginCtx.FullPath())
 		}
-		if _, err := next(c.Request.Context(), c.Request); err != nil {
+		if _, err := next(c.Request.Context(), c.Request); err != nil && !c.Writer.Written() {
 			errorResponse(c, err)
 		}
 	}

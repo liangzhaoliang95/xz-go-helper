@@ -22,7 +22,7 @@ type StorageHelper struct {
 
 // ReplaceEndPointInternal 将内网地址转换为外网地址
 func (_this *StorageHelper) ReplaceEndPointInternal(in string) string {
-	if _this.storageConfig.Provider == "ali" {
+	if provider := _this.storageConfig.Provider; provider == ProviderAli || provider == ProviderOss {
 		return strings.ReplaceAll(
 			in,
 			"-internal.aliyuncs.com",
@@ -793,9 +793,9 @@ func (_this *StorageHelper) FindM3u8(ossPath string) []string {
 func (_this *StorageHelper) ProcessResizeImage(filePath string) string {
 	// 生成带处理参数的 URL
 	switch _this.storageConfig.Provider {
-	case ProviderAli:
+	case ProviderAli, ProviderOss:
 		return filePath + "?x-oss-process=image/resize,l_200"
-	case ProviderEcloudObs:
+	case ProviderEcloudObs, ProviderObs:
 		return filePath + "?x-image-process=image/resize,l_200"
 	default:
 		return filePath

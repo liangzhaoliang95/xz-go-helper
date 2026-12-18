@@ -216,6 +216,29 @@ func parseRawBody(body []byte) string {
 	return escapeJSONString(bodyStr)
 }
 
+// ResponseFormatter 自定义正常响应和异常响应的 JSON 结构。
+type ResponseFormatter func(*HttpResponse) any
+
+const formatterKey = "xz-go-helper.responseFormatter"
+
+// WithResponseFormatter 为当前路由组指定响应格式。未设置时使用 HttpResponse。
+func WithResponseFormatter(format ResponseFormatter) gin.HandlerFunc {
+	return func(c *gin.Context) { c.Set(formatterKey, format) }
+}
+
+func formatResponse(c *gin.Context, response *HttpResponse) any {
+	if v, ok := c.Get(formatterKey); ok {
+		if format, ok := v.(ResponseFormatter); ok && format != nil {
+			return format(response)
+		}
+	}
+	return response
+}
+
+func responseHandled(c *gin.Context) bool {
+	return c.Writer.Written() || strings.EqualFold(c.GetHeader("Upgrade"), "websocket")
+}
+
 // EndJSON 结束时处理
 func EndJSON(c *gin.Context) {
 	c.Next()
@@ -223,12 +246,12 @@ func EndJSON(c *gin.Context) {
 	reqTime := c.GetTime(KReqTime)
 	name := c.Request.URL.String()
 	// 如果请求中断了，不打印日志
-	if c.IsAborted() {
+	if c.IsAborted() || responseHandled(c) {
 		return
 	}
 
 	response := BuildResponse(c)
-	c.JSON(http.StatusOK, response)
+	c.JSON(http.StatusOK, formatResponse(c, response))
 	GetLogger(c).Info(
 		"[%s](%s)<<<<ResponseData:%s,duration:%s",
 		method,
@@ -266,7 +289,7 @@ func CheckSign(getAppKey func(string) string) func(c *gin.Context) {
 		if err := checkSign(c.Request.URL.Query(), getAppKey); err != nil {
 			GetLogger(c).Error("check signature failed: %s", err)
 			SetFail(c, err)
-			c.AbortWithStatusJSON(http.StatusOK, BuildResponse(c))
+			c.AbortWithStatusJSON(http.StatusOK, formatResponse(c, BuildResponse(c)))
 		}
 	}
 }

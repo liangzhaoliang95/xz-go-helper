@@ -62,7 +62,7 @@ go doc github.com/liangzhaoliang95/xz-go-helper/support/time_util.GetTimeStr
 
 | 需要做什么 | 包 | 常用入口 |
 | --- | --- | --- |
-| 连接 MySQL 或达梦，获取 GORM 或 sqlx 连接 | [`support/database`](support/database/) | `Init`、`GetConnection`、`GetSqlxConnection`、`CustomizeExternalDB` |
+| 连接 MySQL 或达梦，获取 GORM 或 sqlx 连接 | [`support/database`](support/database/) | `Init`、`InitConnection`、`GetConnection`、`GetSqlxConnection`、`CustomizeExternalDB` |
 | 使用 Redis 读写键值、管理带过期时间的锁 | [`support/redis`](support/redis/) | `InitRedis`、`GetRedisClient`、`Lock`、`ReleaseLock` |
 | 使用 RabbitMQ 生产或消费消息，管理 vhost | [`support/rabbitmq`](support/rabbitmq/) | `NewAMQPGroup`、`StartMixedMode`、`SendMessage`、`EnsureVHost` |
 | 在单进程内限制并发、使用协程池或并发队列 | [`support/concurrent`](support/concurrent/) | `NewGoLimit`、`NewPool`、`Queue` |
@@ -75,7 +75,10 @@ go doc github.com/liangzhaoliang95/xz-go-helper/support/time_util.GetTimeStr
 
 | 需要做什么 | 包 | 常用入口 |
 | --- | --- | --- |
-| 封装 Gin 控制器、绑定和校验参数、统一 JSON 响应、恢复 panic | [`gin_server/app`](gin_server/app/) | `WrapGinController`、`BindAndValid`、`Begin`、`EndJSON`、`Recovery` |
+| 通过 GitHub 或 GitLab 查询分支、检查基线和构建标签、读取仓库文件 | [`support/gitapi`](support/gitapi/) | `Config.Open`、`BranchHead`、`ContainsBase`、`BuildTag`、`File` |
+| 查询 GitLab 项目、提交和分支，管理分支保护 | [`support/gitlab`](support/gitlab/) | `NewClient`、`ListProjects`、`GetCommitsBetweenTags`、`ProtectBranch` |
+| 企业微信登录、用户和部门查询 | [`support/workwechat`](support/workwechat/) | `NewClient`、`GetAccessToken`、`GetUserInfo`、`GetDepartmentList` |
+| 封装 Gin 控制器、绑定和校验参数、统一 JSON 响应、恢复 panic | [`gin_server/app`](gin_server/app/) | `WrapGinController`、`BindAndValid`、`Begin`、`WithResponseFormatter`、`EndJSON`、`Recovery` |
 | 为 Gin 路由校验请求签名、记录废弃接口调用，或创建 Kratos HTTP 服务 | [`gin_server/app`](gin_server/app/) | `CheckSign`、`DeprecatedAPI`、`InitHttpServer` |
 | 发起 HTTP 请求、下载文件或获取远端文件大小 | [`support/http_util`](support/http_util/) | `Get`、`Post`、`Down2File`、`Down2Memory`、`GetRemoteFileSize` |
 | 接入已有代码使用的 HTTP 工具与附件类型 | [`support/util/http_util`](support/util/http_util/) | `Request`、`PlasoPost`、`AttachMentRequest` |
@@ -83,10 +86,10 @@ go doc github.com/liangzhaoliang95/xz-go-helper/support/time_util.GetTimeStr
 | 在 Gin 接入 Kratos 中间件、日志和元数据 | [`support/gin_extend/kratosmw`](support/gin_extend/kratosmw/)、[`support/metadata`](support/metadata/) | `Middlewares`、`ServerLogging`、`ServerMetadata`、`metadata.New` |
 | 注册 Gin 健康检查，探测 Redis 或 MySQL | [`support/health_check`](support/health_check/) | `Healthz`、`CheckRedis`、`CheckMysql` |
 | 注册 pprof 路由和采集入口 | [`support/gin_extend/monitor`](support/gin_extend/monitor/) | `RegisterRouterForProfiling`、`RegisterNotifyForProfiling` |
-| 设置日志等级、写入日志文件 | [`support/logger`](support/logger/) | `SetLogLevel`、`SetLogFile`、`GetLogger` |
+| 设置日志等级、写入日志文件 | [`support/logger`](support/logger/) | `SetLogLevel`、`SetLogFile`、`GetLogger`、`StartLogCleanupLoop` |
 | 初始化 OpenTelemetry 全局 TracerProvider | [`support/tracer`](support/tracer/) | `Init`，当前配置使用空导出器 |
-| 监听进程退出信号、获取停止通知 | [`support/grace_stop`](support/grace_stop/) | `MonitorStop`、`GetStopChan` |
-| 用本地 XDB 查询 IP 所在地区和运营商 | [`support/ip2region`](support/ip2region/) | `NewIp2RegionUtil`、`GetRegion` |
+| 监听进程退出信号、获取停止通知 | [`support/grace_stop`](support/grace_stop/) | `MonitorStop`、`GetStopChan`、`RegisterShutdown`、`Trigger`、`Wait` |
+| 用本地 XDB 查询 IP 所在地区和运营商 | [`support/ip2region`](support/ip2region/) | `NewIp2RegionUtil`、`NewIp2RegionUtilWithLayout`、`GetRegion` |
 | 根据 kubeconfig 创建客户端、管理 Job 和查询 Pod 状态 | [`support/k8s_tool`](support/k8s_tool/) | `InitK8sWrapClientFromFile`、`GetK8sWrapClient`、`CreateJob`、`GetPodStatusByJob` |
 
 ### 对象存储与云服务

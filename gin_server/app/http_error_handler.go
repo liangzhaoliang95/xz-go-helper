@@ -113,7 +113,9 @@ func handlePanic(c *gin.Context, r any) {
 	}
 
 	// 返回响应
-	c.JSON(http.StatusOK, response)
+	if !responseHandled(c) {
+		c.JSON(http.StatusOK, formatResponse(c, response))
+	}
 	c.Abort()
 	log.Info("[%s](%s)<<<<ResponseData:%s", method, url, response)
 }
