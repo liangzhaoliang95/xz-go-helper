@@ -281,8 +281,7 @@ func (m *minioStorage) CopyObject(bucket string, srcKey string, destKey string) 
 }
 
 func (m *minioStorage) SetObjectAcl(bucket string, key string, acl StorageAcl) error {
-	// return errors.New("minio not support SetObjectAcl")
-	return nil
+	return fmt.Errorf("minio SetObjectAcl: %w", errors.ErrUnsupported)
 }
 
 func (m *minioStorage) SetObjectMetaData(bucket string, key string, metadata *Metadata) error {

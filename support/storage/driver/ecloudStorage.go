@@ -9,7 +9,6 @@ import (
 	"github.com/liangzhaoliang95/xz-go-helper/support/util"
 	"io"
 	"os"
-	"path"
 	"strings"
 	"time"
 
@@ -107,20 +106,7 @@ func (s *ecloudObsStorage) GetFile(bucket string, key string, localFile string) 
 	// 流式下载对象
 	// outPut.Body 在使用完毕后必须关闭，否则会造成连接泄漏。
 	defer outPut.Body.Close()
-	// 设置文件路径,初始化本地文件
-	os.MkdirAll(path.Dir(localFile), 0755)
-	fd, err := os.OpenFile(localFile, os.O_WRONLY|os.O_TRUNC|os.O_CREATE, 0755)
-	if err != nil {
-		logger.Warn("open file %v fail,%s", localFile, err)
-		return err
-	}
-	defer fd.Close()
-	// 使用io.Copy直接将数据流写入文件，减少内存使用
-	if _, err = io.Copy(fd, outPut.Body); err != nil {
-		logger.Warn("write file %v fail, %s", localFile, err)
-		return err
-	}
-	return nil
+	return saveObject(localFile, outPut.Body)
 }
 
 func convertMapToMetaData(metadata map[string]string) *Metadata {
