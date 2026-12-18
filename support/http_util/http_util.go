@@ -2,13 +2,9 @@ package http_util
 
 import (
 	"context"
-	"crypto/tls"
 	"errors"
 	"fmt"
-	"github.com/liangzhaoliang95/xz-go-helper/support/logger"
-	"github.com/liangzhaoliang95/xz-go-helper/support/util"
 	"io"
-	"io/ioutil"
 	"mime"
 	"net"
 	"net/http"
@@ -18,6 +14,9 @@ import (
 	"strconv"
 	"strings"
 	"time"
+
+	"github.com/liangzhaoliang95/xz-go-helper/support/logger"
+	"github.com/liangzhaoliang95/xz-go-helper/support/util"
 )
 
 const remoteFileMetadataRequestTimeout = 10 * time.Second
@@ -78,11 +77,13 @@ func getResponseBody(url string, r *RequestParam) ([]byte, error) {
 	logger.Debug("%s begin..., and req body: %s", logPrefix, r.GetBodyStr())
 	beginTime := time.Now()
 	defer func() {
-		logger.Debug("%s end and duration: %s", logPrefix, time.Now().Sub(beginTime))
+		logger.Debug("%s end and duration: %s", logPrefix, time.Since(beginTime))
 	}()
 
 	// 获取内容
-	resp, err := fetchResponse(url, r)
+	ctx, cancel := context.WithTimeout(context.Background(), r.Timeout)
+	defer cancel()
+	resp, err := fetchResponse(ctx, url, r)
 	if err != nil {
 		logger.Debug("%s fetchResponse failed as: %s", logPrefix, err)
 		return nil, err
@@ -90,7 +91,7 @@ func getResponseBody(url string, r *RequestParam) ([]byte, error) {
 	defer resp.Body.Close()
 
 	// 读取内容
-	body, err := ioutil.ReadAll(resp.Body)
+	body, err := io.ReadAll(resp.Body)
 	if err != nil {
 		logger.Debug("%s read body failed as: %s", logPrefix, err)
 		return nil, err
@@ -111,7 +112,7 @@ func down2File(url string, localFile string, r *RequestParam) error {
 	logger.Debug("%s begin...", logPrefix)
 	beginTime := time.Now()
 	defer func() {
-		logger.Debug("%s end and duration: %s", logPrefix, time.Now().Sub(beginTime))
+		logger.Debug("%s end and duration: %s", logPrefix, time.Since(beginTime))
 	}()
 
 	// 获取内容
@@ -126,7 +127,7 @@ func down2File(url string, localFile string, r *RequestParam) error {
 		logger.Debug("%s failed as %s", logPrefix, err)
 		return err
 	}
-	if res.Header.Get("Content-Type") == ContentTypeJSON {
+	if mediaType, _, _ := mime.ParseMediaType(res.Header.Get("Content-Type")); mediaType == ContentTypeJSON {
 		return errors.New("response content type is application/json")
 	}
 
@@ -151,7 +152,7 @@ func down2Memory(url string, r *RequestParam) ([]byte, string, error) {
 	logger.Debug("%s begin...", logPrefix)
 	beginTime := time.Now()
 	defer func() {
-		logger.Debug("%s end and duration: %s", logPrefix, time.Now().Sub(beginTime))
+		logger.Debug("%s end and duration: %s", logPrefix, time.Since(beginTime))
 	}()
 
 	// 获取内容
@@ -163,11 +164,11 @@ func down2Memory(url string, r *RequestParam) ([]byte, string, error) {
 	defer res.Body.Close()
 	if res.StatusCode != http.StatusOK {
 		err = fmt.Errorf("StatusCode: %d", res.StatusCode)
-		content, _ := ioutil.ReadAll(res.Body)
+		content, _ := io.ReadAll(res.Body)
 		logger.Debug("%s failed, err: %v\ncontent: %s", logPrefix, err, content)
 		return content, "", err
 	}
-	if res.Header.Get("Content-Type") == ContentTypeJSON {
+	if mediaType, _, _ := mime.ParseMediaType(res.Header.Get("Content-Type")); mediaType == ContentTypeJSON {
 		return nil, "", errors.New("response content type is application/json")
 	}
 
@@ -176,7 +177,7 @@ func down2Memory(url string, r *RequestParam) ([]byte, string, error) {
 
 	// 读取文件内容body
 	var content []byte
-	content, err = ioutil.ReadAll(res.Body)
+	content, err = io.ReadAll(res.Body)
 	if err != nil {
 		logger.Debug("%s read body failed as: %s", logPrefix, err)
 		return nil, "", err
@@ -185,10 +186,9 @@ func down2Memory(url string, r *RequestParam) ([]byte, string, error) {
 	return content, suffix, nil
 }
 
-func fetchResponse(url string, r *RequestParam) (*http.Response, error) {
+func fetchResponse(ctx context.Context, url string, r *RequestParam) (*http.Response, error) {
 	url = addQuery(url, r.Query)
-	ctx, _ := context.WithTimeout(context.Background(), r.Timeout)
-	req, err := http.NewRequest(r.Method, url, r.GetBodyReader())
+	req, err := http.NewRequestWithContext(ctx, r.Method, url, r.GetBodyReader())
 	if err != nil {
 		return nil, err
 	}
@@ -197,7 +197,7 @@ func fetchResponse(url string, r *RequestParam) (*http.Response, error) {
 	for k, v := range r.header {
 		req.Header.Set(k, v)
 	}
-	return http.DefaultClient.Do(req.WithContext(ctx))
+	return http.DefaultClient.Do(req)
 }
 
 func downResponse(url string, r *RequestParam) (*http.Response, error) {
@@ -206,12 +206,10 @@ func downResponse(url string, r *RequestParam) (*http.Response, error) {
 	if err != nil {
 		return nil, err
 	}
-	client := &http.Client{
-		Timeout: r.Timeout,
-		Transport: &http.Transport{
-			TLSClientConfig: &tls.Config{InsecureSkipVerify: true},
-		},
+	for k, v := range r.header {
+		req.Header.Set(k, v)
 	}
+	client := &http.Client{Timeout: r.Timeout}
 	return client.Do(req)
 }
 
@@ -221,6 +219,9 @@ func suffixByResponse(res *http.Response) string {
 	suffix := ""
 	// 先根据content-type
 	contentType := res.Header.Get("content-type")
+	if mediaType, _, err := mime.ParseMediaType(contentType); err == nil {
+		contentType = mediaType
+	}
 	logger.Debug("ContentType is %s while download file", contentType)
 	if len(contentType) == 0 {
 		logger.Warn("content-type is empty while download file")
