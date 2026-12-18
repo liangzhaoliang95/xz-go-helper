@@ -99,12 +99,12 @@ func NewSqlxDBChecker(db *sqlx.DB) *SqlxDBChecker {
 }
 
 func (s *SqlxDBChecker) Check() error {
-	var res []int
-	err := s.db.Select(&res, "select 1")
+	var res int
+	err := s.db.Get(&res, "select 1")
 	if err != nil {
 		return err
 	}
-	if res[0] != 1 {
+	if res != 1 {
 		return errMysql
 	}
 	return nil
