@@ -1,10 +1,6 @@
 package concurrent
 
-import (
-	"sync"
-	"sync/atomic"
-	"unsafe"
-)
+import "sync"
 
 const (
 	LockedFlag   int32 = 1
@@ -28,8 +24,5 @@ func (m *Mutex) Unlock() {
 }
 
 func (m *Mutex) TryLock() bool {
-	if atomic.CompareAndSwapInt32((*int32)(unsafe.Pointer(&m.in)), UnlockedFlag, LockedFlag) {
-		return true
-	}
-	return false
+	return m.in.TryLock()
 }
