@@ -164,6 +164,10 @@ func (c *consumer) push() bool {
 		c.g.chanErr <- struct{}{}
 		return false
 	}
+	return c.consume(msgChan)
+}
+
+func (c *consumer) consume(msgChan <-chan amqp.Delivery) bool {
 	logger.Info("[AMQP] consumer %s working!", c.id)
 	for {
 		select {
@@ -178,21 +182,20 @@ func (c *consumer) push() bool {
 				return false
 			}
 		case msg, ok := <-msgChan:
-			if ok {
-				error := c.handleMsg(msg)
-				if error != nil {
-					logger.Error("[AMQP] consumer %s handle message error, msg: %s", c.id, msg.Body)
-					msg.Reject(c.g.rq)
-					c.afterReject()
-				} else {
-					// ack 参数含义，false：只ack当前的一-条msg。true: channel上已有的都会被ack
-					msg.Ack(false)
-					c.afterAck()
-				}
+			if !ok {
+				// 通道关闭和取消由 listenNotifyCancelOrClosed 负责通知重连。
+				return false
+			}
+			if err := c.handleMsg(msg); err != nil {
+				logger.Error("[AMQP] consumer %s handle message error: %v", c.id, err)
+				msg.Reject(c.g.rq)
+				c.afterReject()
+			} else {
+				msg.Ack(false)
+				c.afterAck()
 			}
 		}
 	}
-	return false
 }
 
 func (c *consumer) handleMsg(msg amqp.Delivery) (error error) {
