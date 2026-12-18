@@ -6,8 +6,6 @@ import (
 	"github.com/liangzhaoliang95/xz-go-helper/support/logger"
 	"github.com/liangzhaoliang95/xz-go-helper/support/storage/config"
 	"io"
-	"os"
-	"path"
 	"strings"
 
 	"github.com/north-team/huawei-obs-sdk-go/obs"
@@ -64,15 +62,7 @@ func (this *hwStorage) GetFile(bucket string, key string, localFile string) erro
 		return err
 	}
 	defer output.Body.Close()
-	os.MkdirAll(path.Dir(localFile), 0755)
-	fd, err := os.OpenFile(localFile, os.O_WRONLY|os.O_TRUNC|os.O_CREATE, 0755)
-	if err != nil {
-		logger.Warn("open file %v fail", key)
-		return err
-	}
-	defer fd.Close()
-	io.Copy(fd, output.Body)
-	return nil
+	return saveObject(localFile, output.Body)
 }
 
 func (this *hwStorage) PutObject(

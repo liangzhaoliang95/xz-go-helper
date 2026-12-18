@@ -4,9 +4,10 @@ package concurrent
 
 import (
 	"fmt"
-	"github.com/liangzhaoliang95/xz-go-helper/support/logger"
 	"runtime/debug"
 	"time"
+
+	"github.com/liangzhaoliang95/xz-go-helper/support/logger"
 )
 
 // ErrScheduleTimeout returned by Pool to indicate that there no free
@@ -35,7 +36,7 @@ func NewPool(size, queue, spawn int) *Pool {
 	}
 	for i := 0; i < spawn; i++ {
 		p.sem <- struct{}{}
-		go p.worker(func() { return })
+		go p.worker(func() {})
 	}
 
 	return p
@@ -65,17 +66,19 @@ func (p *Pool) schedule(task func(), timeout <-chan time.Time) error {
 }
 
 func (p *Pool) worker(task func()) {
+	defer func() { <-p.sem }()
+	runTask(task)
+	for task := range p.work {
+		runTask(task)
+	}
+}
+
+// 单个任务失败不能让工作协程退出，否则已入队的任务可能无人处理。
+func runTask(task func()) {
 	defer func() {
-		<-p.sem
-		err := recover()
-		if err != nil {
-			logger.Error("excuete task error, %s %s", err, string(debug.Stack()))
+		if err := recover(); err != nil {
+			logger.Error("execute task error: %v\n%s", err, debug.Stack())
 		}
 	}()
-
 	task()
-
-	for task := range p.work {
-		task()
-	}
 }

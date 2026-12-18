@@ -9,8 +9,6 @@ import (
 	"github.com/liangzhaoliang95/xz-go-helper/support/util"
 	"io"
 	"net/http"
-	"os"
-	"path"
 	"path/filepath"
 	"strconv"
 	"strings"
@@ -32,7 +30,10 @@ func (_this *AliStorage) IsPublicAcl(bucket string, key string) (bool, error) {
 	panic("implement me")
 }
 func (_this *AliStorage) GetObject(bucket string, key string) ([]byte, error) {
-	bucketObj, _ := _this.client.Bucket(bucket)
+	bucketObj, err := _this.client.Bucket(bucket)
+	if err != nil {
+		return nil, err
+	}
 
 	body, err := bucketObj.GetObject(key)
 	if err != nil {
@@ -40,14 +41,14 @@ func (_this *AliStorage) GetObject(bucket string, key string) ([]byte, error) {
 		return nil, err
 	}
 	defer body.Close()
-	buf := new(bytes.Buffer)
-	io.Copy(buf, body)
-
-	return buf.Bytes(), nil
+	return io.ReadAll(body)
 }
 
 func (_this *AliStorage) GetFile(bucket string, key string, localFile string) error {
-	bucketObj, _ := _this.client.Bucket(bucket)
+	bucketObj, err := _this.client.Bucket(bucket)
+	if err != nil {
+		return err
+	}
 	// GetObjectToFile下载gzip的会报错
 	// err := bucketObj.GetObjectToFile(key, localFile)
 
@@ -57,15 +58,7 @@ func (_this *AliStorage) GetFile(bucket string, key string, localFile string) er
 		return err
 	}
 	defer body.Close()
-	os.MkdirAll(path.Dir(localFile), 0755)
-	fd, err := os.OpenFile(localFile, os.O_WRONLY|os.O_TRUNC|os.O_CREATE, 0755)
-	if err != nil {
-		logger.Warn("open file %v fail,%s", localFile, err)
-		return err
-	}
-	defer fd.Close()
-	io.Copy(fd, body)
-	return nil
+	return saveObject(localFile, body)
 }
 
 func (_this *AliStorage) PutObject(
@@ -298,7 +291,10 @@ func (_this *AliStorage) PutFileWithMeta(
 }
 
 func (_this *AliStorage) ListObjects(bucket string, prefix string) ([]Content, error) {
-	bucketObj, _ := _this.client.Bucket(bucket)
+	bucketObj, err := _this.client.Bucket(bucket)
+	if err != nil {
+		return nil, err
+	}
 
 	a := [32]Content{}
 	result := a[0:0]
@@ -337,6 +333,9 @@ func (_this *AliStorage) ListObjects(bucket string, prefix string) ([]Content, e
 
 func (_this *AliStorage) DeleteObject(bucket string, key string) error {
 	bucketObj, err := _this.client.Bucket(bucket)
+	if err != nil {
+		return err
+	}
 
 	err = bucketObj.DeleteObject(key)
 	return err
@@ -373,12 +372,18 @@ func (_this *AliStorage) BatchDeleteObject(
 
 func (_this *AliStorage) CopyObject(bucket string, srcKey string, destKey string) error {
 	bucketObj, err := _this.client.Bucket(bucket)
+	if err != nil {
+		return err
+	}
 	_, err = bucketObj.CopyObject(srcKey, destKey)
 	return err
 }
 
 func (_this *AliStorage) SetObjectAcl(bucket string, key string, acl StorageAcl) error {
 	bucketObj, err := _this.client.Bucket(bucket)
+	if err != nil {
+		return err
+	}
 	err = bucketObj.SetObjectACL(key, oss.ACLType(string(acl)))
 
 	return err

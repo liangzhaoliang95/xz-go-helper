@@ -12,6 +12,7 @@ type iPing interface {
 }
 
 func CheckMysqlActive(db iPing) error {
-	ctx, _ := context.WithTimeout(context.Background(), mysqlCheckDeadline)
+	ctx, cancel := context.WithTimeout(context.Background(), mysqlCheckDeadline)
+	defer cancel()
 	return db.PingContext(ctx)
 }
